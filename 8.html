@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旧念数据号</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=PingFang+SC:wght@300;400;500;600;700&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #0a192f 0%, #112240 50%, #233554 100%);
+            color: #f5f5f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* 下雪画布 */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        /* 顶部导航栏 */
+        .header {
+            background: rgba(17, 34, 64, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(64, 150, 255, 0.3);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .close-btn {
+            color: #ccc;
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .close-btn:hover {
+            color: #4096ff;
+        }
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+        .header-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-icon {
+            color: #ccc;
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .header-icon:hover {
+            color: #4096ff;
+        }
+        /* 内容容器 */
+        .container {
+            padding: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        /* 分组标题 */
+        .group-title {
+            font-size: 14px;
+            color: #999;
+            margin: 24px 0 12px 0;
+        }
+        .group-title:first-of-type {
+            margin-top: 8px;
+        }
+        /* 功能卡片 */
+        .card {
+            background: rgba(17, 34, 64, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(64, 150, 255, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .card:hover {
+            background: rgba(23, 42, 69, 0.8);
+            border-color: #4096ff;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(64, 150, 255, 0.2);
+        }
+        .card-left {
+            flex: 1;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .card-desc {
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.4;
+        }
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(64, 150, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4096ff;
+            font-size: 20px;
+            margin-left: 12px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .card:hover .card-icon {
+            background: #4096ff;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(64, 150, 255, 0.5);
+        }
+        /* 按钮样式 */
+        .btn {
+            display: block;
+            width: 120px;
+            height: 36px;
+            line-height: 36px;
+            text-align: center;
+            background: linear-gradient(135deg, #4096ff, #66b1ff);
+            color: #fff;
+            border-radius: 18px;
+            font-size: 14px;
+            margin: 8px auto 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, #3088ff, #55a5ff);
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(64, 150, 255, 0.4);
+        }
+        /* 适配移动端 */
+        @media (max-width: 480px) {
+            .header-title {
+                font-size: 17px;
+            }
+            .card-title {
+                font-size: 15px;
+            }
+            .card-desc {
+                font-size: 13px;
+            }
+            .card-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 下雪特效画布 -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="header-left">
+            <div class="close-btn"><i class="fa fa-times"></i></div>
+            <div>
+                <div class="header-title">旧念数据号</div>
+                <div class="header-subtitle">✈️TG@jnnb66zz</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-icon"><i class="fa fa-chevron-down"></i></div>
+            <div class="header-icon"><i class="fa fa-ellipsis-v"></i></div>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="container">
+        <!-- 购买服务分组 -->
+        <div class="group-title">购买服务</div>
+        <div class="card" onclick="window.open('https://fh10.zmfaka.cn/shop/zzbnj', '_blank')">
+            <div class="card-left">
+                <div class="card-title">火影数据号卡网</div>
+                <div class="card-desc">点击打开旧念火影数据号卡网，质量第一，信誉保障，为您提供最优质的数据服务。</div>
+                <button class="btn">购买服务</button>
+            </div>
+            <div class="card-icon"><i class="fa fa-shopping-cart"></i></div>
+        </div>
+
+        <!-- 实用工具分组（按要求顺序） -->
+        <div class="group-title">实用工具</div>
+        <!-- 禁玩器 → hyrz链接 -->
+        <div class="card" onclick="window.open('http://旧念.lzink.icu/jw', '_blank')">
+            <div class="card-left">
+                <div class="card-title">禁玩器</div>
+                <div class="card-desc">一键管理账号游玩状态，轻松禁止与解除游戏登录权限，保护账号安全。</div>
+            </div>
+            <div class="card-icon"><i class="fa fa-ban"></i></div>
+        </div>
+        <!-- 火影忍者查询器 → 主站链接 -->
+        <div class="card" onclick="window.open('http://旧念.lzink.icu/hyrz', '_blank')">
+            <div class="card-left">
+                <div class="card-title">火影忍者查询器</div>
+                <div class="card-desc">可查询账号各等级下具体忍者及熟练度和定位等，全面掌握游戏角色数据。</div>
+            </div>
+            <div class="card-icon"><i class="fa fa-search"></i></div>
+        </div>
+        <!-- 腾讯全游戏查询器 → jw链接 -->
+        <div class="card" onclick="window.open('http://旧念.lzink.icu', '_blank')">
+            <div class="card-left">
+                <div class="card-title">腾讯全游戏查询器</div>
+                <div class="card-desc">支持查询全腾讯游戏数据，查询出数据品类可观，涵盖各类腾讯游戏账号信息。</div>
+            </div>
+            <div class="card-icon"><i class="fa fa-plus-square"></i></div>
+        </div>
+    </div>
+
+    <script>
+        // 关闭按钮功能
+        document.querySelector('.close-btn').addEventListener('click', () => {
+            window.history.back();
+        });
+
+        // 下雪特效实现 - 150雪花、速度1.2、颜色#ffffff
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let snowflakes = [];
+        const snowCount = 150; // 雪花数量
+        const fallSpeed = 1.2; // 掉落速度
+
+        // 设置画布尺寸为窗口大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // 雪花类
+        class Snowflake {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 2 + 1; // 雪花大小1-3px
+                this.speedX = Math.random() * 0.5 - 0.25; // 左右摇摆
+                this.speedY = fallSpeed + Math.random() * 0.5; // 下落速度
+                this.color = '#ffffff'; // 雪花颜色
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                // 雪花落到底部后重置到顶部
+                if (this.y > canvas.height) {
+                    this.y = -this.radius;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+        }
+
+        // 初始化雪花
+        function initSnow() {
+            snowflakes = [];
+            for (let i = 0; i < snowCount; i++) {
+                snowflakes.push(new Snowflake());
+            }
+        }
+
+        // 渲染雪花
+        function renderSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            snowflakes.forEach(snowflake => {
+                snowflake.update();
+                snowflake.draw();
+            });
+            requestAnimationFrame(renderSnow);
+        }
+
+        // 启动下雪特效
+        initSnow();
+        renderSnow();
+    </script>
+</body>
+  </html>
